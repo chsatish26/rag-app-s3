@@ -1,0 +1,159 @@
+# ============================================================
+# RAG Application Configuration
+# ============================================================
+
+app:
+  name: "RAG Chatbot"
+  version: "1.0.0"
+  host: "0.0.0.0"
+  port: 5000
+  debug: false
+  upload_folder: "./uploads"
+  max_file_size_mb: 50
+
+# ============================================================
+# LLM Provider Configuration
+# Choose: "bedrock", "openai", or "anthropic"
+# ============================================================
+llm:
+  provider: "bedrock"              # Active provider
+
+  bedrock:
+    region: "us-east-1"
+    model_id: "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
+    # Available models:
+    # - us.anthropic.claude-sonnet-4-5-20251001-v1:0 aws:us.anthropic.claude-haiku-4-5-20251001-v1:0
+    # - anthropic.claude-3-haiku-20240307-v1:0
+    # - anthropic.claude-3-opus-20240229-v1:0
+    # - amazon.titan-text-express-v1
+    # - meta.llama3-8b-instruct-v1:0
+    # - mistral.mistral-7b-instruct-v0:2
+    max_tokens: 1024
+    temperature: 0.7
+    # IAM role or credentials (leave empty to use instance role)
+    aws_access_key_id: ""
+    aws_secret_access_key: ""
+    aws_session_token: ""
+
+  openai:
+    api_key: ""                    # Set via env: OPENAI_API_KEY
+    model: "gpt-4o"
+    # Available models:
+    # - gpt-4o
+    # - gpt-4o-mini
+    # - gpt-4-turbo
+    # - gpt-3.5-turbo
+    max_tokens: 1024
+    temperature: 0.7
+
+  anthropic:
+    api_key: ""                    # Set via env: ANTHROPIC_API_KEY
+    model: "claude-3-5-sonnet-20241022"
+    # Available models:
+    # - claude-3-5-sonnet-20241022
+    # - claude-3-5-haiku-20241022
+    # - claude-3-opus-20240229
+    max_tokens: 1024
+    temperature: 0.7
+
+# ============================================================
+# Embedding Model Configuration
+# ============================================================
+embeddings:
+  provider: "bedrock"              # "bedrock" or "openai"
+
+  bedrock:
+    model_id: "amazon.titan-embed-text-v2:0"
+    region: "us-east-1"
+    # Other options:
+    # - cohere.embed-english-v3
+    # - cohere.embed-multilingual-v3
+
+  openai:
+    model: "text-embedding-3-small"
+    api_key: ""                    # Set via env: OPENAI_API_KEY
+
+# ============================================================
+# FAISS Vector Store Configuration
+# ============================================================
+vector_store:
+  index_path: "./faiss_index"
+  index_type: "Flat"               # "Flat" (exact) or "IVF" (approximate, faster for large datasets)
+  dimension: 1536                  # Must match embedding model output dimension
+  nlist: 100                       # IVF clusters (only used if index_type=IVF)
+
+# ============================================================
+# Document Processing (Chunking)
+# ============================================================
+chunking:
+  chunk_size: 1000                 # Characters per chunk
+  chunk_overlap: 200               # Overlap between chunks
+  separators: ["\n\n", "\n", " ", ""]
+
+# ============================================================
+# S3 Configuration (for document source & index persistence)
+# ============================================================
+s3:
+  bucket_name: "s3://aws-rag-chatbot-0033/"                  # Your S3 bucket name
+  documents_prefix: ""
+  index_prefix: "rag-index/"
+  region: "us-east-1"
+
+# ============================================================
+# RAG Retrieval Settings
+# ============================================================
+retrieval:
+  top_k: 5                         # Number of chunks to retrieve
+  similarity_threshold: 0.0        # Minimum similarity score (0.0 = no filter)
+  include_metadata: true
+
+# ============================================================
+# Cost Estimation (approximate USD per 1000 tokens)
+# ============================================================
+cost_per_1k_tokens:
+  # Bedrock models
+  "us.anthropic.claude-sonnet-4-5-20251001-v1:0":
+    input: 0.003
+    output: 0.015
+  "anthropic.claude-3-haiku-20240307-v1:0":
+    input: 0.00025
+    output: 0.00125
+  "anthropic.claude-3-opus-20240229-v1:0":
+    input: 0.015
+    output: 0.075
+  "amazon.titan-text-express-v1":
+    input: 0.0008
+    output: 0.0016
+  "meta.llama3-8b-instruct-v1:0":
+    input: 0.0003
+    output: 0.0006
+  # OpenAI models
+  "gpt-4o":
+    input: 0.005
+    output: 0.015
+  "gpt-4o-mini":
+    input: 0.00015
+    output: 0.0006
+  "gpt-4-turbo":
+    input: 0.01
+    output: 0.03
+  "gpt-3.5-turbo":
+    input: 0.0005
+    output: 0.0015
+  # Anthropic direct models
+  "claude-3-5-sonnet-20241022":
+    input: 0.003
+    output: 0.015
+  "claude-3-5-haiku-20241022":
+    input: 0.001
+    output: 0.005
+  "claude-3-opus-20240229":
+    input: 0.015
+    output: 0.075
+  # Embedding models
+  "amazon.titan-embed-text-v2:0":
+    input: 0.00002
+    output: 0.0
+  "text-embedding-3-small":
+    input: 0.00002
+    output: 0.0
